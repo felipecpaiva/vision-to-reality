@@ -27,6 +27,11 @@ Overview page: https://claude.ai/artifact/CMEfDeoi36NBgiAa3ncNHX
   what I am taking from it
 - [docs/connectors.md](docs/connectors.md): how the app gets from Claude to your GitHub and a live
   URL, from Claude Code or from claude.ai chat, with the fewest clicks
+- [docs/providers.md](docs/providers.md): hosting, data, login, app connections and AI providers,
+  which ones v1 supports, and what that means for the design
+- [docs/mcps.md](docs/mcps.md): which MCP servers (connectors) help at each step, the gaps, and the
+  safety rules they set
+- [docs/templates.md](docs/templates.md): the template catalog, and how to add one by pull request
 
 ## What v1 will do
 

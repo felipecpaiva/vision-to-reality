@@ -60,10 +60,13 @@ The choice is written to one settings file in the generated repo, for example:
 
 ```yaml
 hosting: vercel
-storage: supabase
+storage: browser
+auth: passcode
 tools: composio
 ai: none
 ```
+
+The full list of providers and their verdicts is in [providers.md](providers.md).
 
 Changing a line and running the skill again swaps the adapter.
 

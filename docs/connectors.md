@@ -103,7 +103,19 @@ All three buttons need a **public** source repo.
 ([Netlify](https://docs.netlify.com/site-deploys/create-deploys/#deploy-to-netlify-button),
 [Cloudflare](https://developers.cloudflare.com/workers/platform/deploy-buttons/))
 
-## The two paths
+## The paths
+
+Where the skill runs decides how the app gets out. In order of preference:
+
+| Path | Where | GitHub | Clicks (estimate) | Secrets | Verdict |
+|---|---|---|---|---|---|
+| 1 | Claude Code app (desktop) or CLI | `gh`, private repo | about 20 | 1 | v1 default, recommended to everyone |
+| 2 | claude.ai chat + GitHub MCP connector | `create_repository` + `push_files` | about 15, plus a one-time token | 2 (GitHub token, Composio key) | v1, for people who stay in chat |
+| 3 | claude.ai chat + Vercel connector only | none at first | about 10 | 1 | v1 quick preview, "move to GitHub" later |
+| 4 | claude.ai chat + Deploy Button + drag and drop | browser upload | 12 to 15 plus a drag | 1 | Dropped as the main path: too many manual steps |
+
+When the skill notices it is running in chat, it says once that the Claude Code app is the
+smoothest path, then continues with path 2 or 3 if the person prefers to stay.
 
 ### Path 1: Claude Code (v1 default)
 
@@ -119,20 +131,41 @@ All three buttons need a **public** source repo.
 
 Estimate: about 20 clicks and **1 secret pasted** (`COMPOSIO_API_KEY`). The repo stays private.
 
-### Path 2: claude.ai chat, no terminal
+### Path 2: claude.ai chat with the GitHub MCP connector
 
-1. A public **starter repo** lives in this project: the PWA shell, the `platform` module, the
-   server function for Composio, settings, and a Deploy Button.
-2. The skill builds a Deploy Button link with `stores` for Supabase and `env=COMPOSIO_API_KEY`.
-   One flow: the person gets their own repo and a live Vercel project.
-3. The skill gives the app's own code as a small set of files for `src/app/`. The person drags
-   them into GitHub (Add file > Upload files). Vercel redeploys.
+1. One-time setup: the person adds GitHub's MCP server as a custom connector with a fine-grained
+   personal access token (only the new repo's permissions). The skill walks them through it with
+   exact clicks. This is the friction, and it happens once.
+2. The skill builds the app in the sandbox (to confirm: a full `vite build` there).
+3. `create_repository` (private), then one `push_files` call with every text file. Icons are
+   SVG, or PNGs are made during the Vercel build, since `push_files` sends text.
+4. Vercel connector: `create_git_project`, then `create_project_env`.
+5. Supabase and Composio as in path 1.
 
-Estimate: about 12 to 15 clicks, 1 secret, one drag and drop.
+### Path 3: claude.ai chat with only the Vercel connector
 
-Design rule that falls out of this: **the starter does everything generic, and the skill only
-writes the app's own files into one folder.** That keeps the drag-and-drop small and makes the
-same starter work for every app.
+For a first look without any GitHub setup.
+
+1. The skill builds the app and calls `deploy_to_vercel` with the files inline (limit: 300
+   files, 4 MiB total, which fits a small Vite app without `node_modules`).
+2. The app is live on Vercel. The person can use it right away.
+3. Later, "move to GitHub" with path 1 or 2 so the code is in a repo they own. Until then the
+   code lives only in the Vercel deployment.
+
+Open question for this path: whether the Vercel connector can set environment variables for a
+project created this way, so Composio works before the move to GitHub.
+
+### Path 4: Deploy Button and drag and drop (not the main path)
+
+A Deploy Button clones a public template into the person's GitHub and sets up Supabase in one
+flow, then the person drags the app's own files into the repo. It works with no tokens, but the
+drag and drop is a manual step a non-technical person can get wrong. Kept as a fallback.
+
+### Design rule from all paths
+
+The template does everything generic. The skill writes only the app's own files into one
+folder (`src/app/`), plus the settings file. That keeps every push small and lets one template
+serve many apps. See [templates.md](templates.md).
 
 ## Still open
 
