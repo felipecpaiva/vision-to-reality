@@ -20,9 +20,13 @@ After that, the app runs without a Claude subscription and without spending toke
 
 Research and design only. No code yet. Last updated 2026-11-29.
 
+Overview page: https://claude.ai/artifact/CMEfDeoi36NBgiAa3ncNHX
+
 - [docs/vision.md](docs/vision.md): the goal, the rules, and how providers become a setting
 - [docs/research.md](docs/research.md): every source I read, what is good and bad in each, and
   what I am taking from it
+- [docs/connectors.md](docs/connectors.md): how the app gets from Claude to your GitHub and a live
+  URL, from Claude Code or from claude.ai chat, with the fewest clicks
 
 ## What v1 will do
 
